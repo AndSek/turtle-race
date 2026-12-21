@@ -1,6 +1,6 @@
 {
-  "name": "Competencia deportiva",
-  "short_name": "Competencia",
+  "name": "Turtle Race",
+  "short_name": "Turtle Race",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
