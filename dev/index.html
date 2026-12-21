@@ -224,6 +224,8 @@ section>.card:first-child,section>.hint:first-child+.card{border-top:0}
 .tabla.st th.on{color:var(--ink)}
 .tabla.st tfoot td{font-weight:var(--w-semi);border-top:2px solid var(--ink)}
 .tabla .r{text-align:right}
+.jt-m{display:none}
+@media (max-width:720px){.tabla .jt{display:none}.tabla .jt-m{display:block;font-size:var(--t-xs);font-weight:var(--w-reg)}}
 
 /* Filas (listas) */
 .prow{display:flex;align-items:center;gap:var(--s3);min-height:var(--tap);padding:var(--s3) 0;position:relative}
@@ -430,7 +432,7 @@ label.chip{font-weight:var(--w-reg)}
 .wsum .s2{background:var(--ok-bg);color:var(--ok)}
 .wsum .s3{background:var(--fill-2);color:var(--ink-2);border-left-color:var(--ink-4)}
 .wsum .s3 .tc{color:var(--c);font-weight:var(--w-semi)}
-.wsum .s3 .tc.yo{text-decoration:underline;text-underline-offset:2px}
+.wsum .s3 .tc.mio{text-decoration:underline;text-underline-offset:2px}
 .wsum span.n{font-weight:var(--w-semi);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .legend{display:flex;gap:var(--s2) var(--s3);flex-wrap:wrap;font-size:11px;color:var(--ink-3);margin-top:var(--s3)}
 .legend>span{display:inline-flex;align-items:center;gap:4px}
@@ -585,6 +587,20 @@ details.reglas>summary .ver::after{content:'Ver'}
 details.reglas[open]>summary .ver::after{content:'Ocultar'}
 details.reglas .cuerpo{padding:0 0 var(--s6)}
 details.reglas h4{margin:var(--s6) 0 var(--s2);font-size:var(--t-base);font-weight:var(--w-semi);color:var(--accent)}
+details.rg{border-top:1px solid var(--board-line)}
+details.rg>summary{list-style:none;cursor:pointer;display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s4) 0;min-height:var(--tap)}
+details.rg>summary::-webkit-details-marker{display:none}
+details.rg>summary .tt{flex:1;color:var(--board-ink);font-size:var(--t-base);font-weight:var(--w-semi);line-height:1.3}
+details.rg>summary .rs{display:block;margin-top:2px;color:var(--board-muted);font-size:var(--t-sm);font-weight:var(--w-reg);line-height:1.4}
+details.rg>summary>svg.i{flex:none;margin-top:3px;color:var(--board-muted);transition:transform .2s cubic-bezier(0.23,1,0.32,1)}
+details.rg[open]>summary>svg.i{transform:rotate(90deg)}
+details.rg .bd{padding:0 0 var(--s4)}
+.yofila{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0}
+.yofila .grow{flex:1;min-width:0}
+.yofila b{display:block;font-size:var(--t-base)}
+.yofila .sub{color:var(--ink-3);font-size:var(--t-sm)}
+.adminbox{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--line)}
+.adminbox .note{margin-top:var(--s2)}
 details.reglas li b,details.reglas b{color:var(--board-ink)}
 details.reglas .tcol{color:var(--c)}
 details.reglas .muted{color:var(--board-muted)}
@@ -677,13 +693,12 @@ body.stale .brand small::after{content:" · Actualizando…";color:var(--accent)
   </div>
 </header>
 
-<nav class="tabs" aria-label="Secciones"><div class="wrap" id="nav">
+<nav class="tabs" aria-label="Secciones" style="visibility:hidden"><div class="wrap" id="nav">
   <button data-t="inicio" class="on"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/></svg></span>Inicio</button>
-  <button data-t="anotar"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Anotarme</button>
+  <button data-t="anotar"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Anotar</button>
   <button data-t="revisar"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span>Objeciones<span class="badge" id="revBadge" style="display:none"></span></button>
   <button data-t="jugadores"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20v-6h4v6M10 20V9h4v11M15 20v-8h4v8"/></svg></span>Jugadores</button>
   <button data-t="actividad"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Actividad</button>
-  <button data-t="comite"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span>Comité<span class="badge" id="pendBadge" style="display:none"></span></button>
 </div></nav>
 
 <main class="wrap">
@@ -791,7 +806,7 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeM
 
 /* ================= Estado ================= */
 let D = null, S = null, OBJS = [];
-const UI = { tab: 'inicio', jugFiltro: 'todos', jugVista: 'ranking', statW: 'todo', statOrden: 'pts', statDir: -1, feedEq: 'todos', feedEst: 'todos', comFiltro: 'obj', semEq: '', semW: null,
+const UI = { tab: 'inicio', feedN: 20, jugFiltro: 'todos', jugVista: 'ranking', statW: 'todo', statOrden: 'pts', statDir: -1, feedEq: 'todos', feedEst: 'todos', comFiltro: 'obj', semEq: '', semW: null,
              pin: store.sget('bk_pin') || '', mod: store.sget('bk_mod') || '', admin: store.sget('bk_admin') === '1', loginModo: '',
              enviado: null, cf: null, cfAviso: '' };
 const F = { jugador: store.get('bk_jugador') || '', paraModo: 'yo', para: '', grupo: [], fotoModo: 'subir', fotoDe: '', cuando: '', fecha: '', hora: '', actividad: '', otra: '', fotoData: '', fotoHora: '', comentario: '', pin: '', pin2: '', recordar: true };
@@ -1081,12 +1096,12 @@ function renderHero(){
   const objA = OBJS.filter(abierta).length;
   const paraMi = UI.admin ? OBJS.filter(adminToca).length : OBJS.filter(puedoVotar).length;
   const rb = $('#revBadge'); rb.style.display = objA ? '' : 'none'; rb.textContent = objA;
-  const pb = $('#pendBadge'); pb.style.display = paraMi ? '' : 'none'; pb.textContent = paraMi;
+  
 
   const bn = $('#banner'), board = $('#board');
   if (N < 2){
     board.className = 'board'; board.innerHTML = '';
-    bn.style.display = 'flex'; bn.innerHTML = '<span>El comité todavía no arma los equipos</span>';
+    bn.style.display = 'flex'; bn.innerHTML = '<span>El organizador todavía no arma los equipos</span>';
     return;
   }
   const top = S.orden[0], seg = S.orden[1], empate = top.pts === seg.pts, hayPts = top.pts > 0;
@@ -1106,9 +1121,10 @@ function renderHero(){
   // Todos los empatados, no solo dos: "A, B y C empatados arriba", "… sobre B y C"
   const unir = l => { const n = l.map(t => '<b>' + esc(t.nombre) + '</b>'); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0]; };
   const arriba = S.orden.filter(t => t.pts === top.pts), segundos = S.orden.filter(t => t.pts === seg.pts);
+  const fin = S.h > S.i1;
   bn.innerHTML = empate
-    ? `<span>${arriba.length === N ? (N === 2 ? 'Van <b>empatados</b>' : 'Van <b>todos empatados</b>') : unir(arriba) + ' empatados arriba'} a ${top.pts} ${top.pts === 1 ? 'punto' : 'puntos'}</span>`
-    : `<span><b>${esc(top.nombre)}</b> va ganando por ${dif} ${dif === 1 ? 'punto' : 'puntos'}${N > 2 ? ' sobre ' + unir(segundos) : ''}</span>`;
+    ? `<span>${arriba.length === N ? (fin ? 'Terminaron ' : 'Van ') + (N === 2 ? '<b>empatados</b>' : '<b>todos empatados</b>') : unir(arriba) + (fin ? ' terminaron empatados arriba' : ' empatados arriba')} a ${top.pts} ${top.pts === 1 ? 'punto' : 'puntos'}</span>`
+    : `<span><b>${esc(top.nombre)}</b> ${fin ? 'ganó' : 'va ganando'} por ${dif} ${dif === 1 ? 'punto' : 'puntos'}${N > 2 ? ' sobre ' + unir(segundos) : ''}</span>`;
   if (S.h >= S.i0 && S.h <= S.i1){
     const w = semDe(c.hoy);
     bn.innerHTML += `<span class="sem-pts">Esta semana: ${S.teams.map((t,i) => esc(t.nombre) + ' ' + (S.weeks[i][w] || 0)).join(' · ')}</span>`;
@@ -1133,16 +1149,16 @@ function premioCard(){
   const p = D.cfg.premio, N = S.teams.length;
   if (!p || N < 2) return '';
   if (p.tipo === 'otro') return p.texto ? `<div class="card mt"><h3>Premio</h3><p style="margin:0">${esc(p.texto)}</p></div>` : '';
-  if (!p.cuotas || p.cuotas.length !== N) return p.texto ? `<div class="card mt"><h3><span><span class="emo">🥩</span> Premio: asado</span></h3><p style="margin:0">${esc(p.texto)}</p></div>` : '';
+  if (!p.cuotas || p.cuotas.length !== N) return p.texto ? `<div class="card mt"><h3>Premio: asado</h3><p style="margin:0">${esc(p.texto)}</p></div>` : '';
   const info = repartoConEmpates(p.cuotas), pcts = p.reparto && p.reparto.length === N ? repartoConEmpates(p.reparto) : null;
   let total = 0;
   const filas = S.orden.map(t => { const x = info.get(t), eq = x.val * t.jug.length; total += eq;
     return `<tr class="clk" onclick="verEquipo('${jsq(t.nombre)}')"><td><b>${MEDALLA[x.pos]}</b>${x.empate ? ' <small class="muted">empate</small>' : ''}</td><td class="tc" style="--c:${t.color}"><span class="dot"></span> ${esc(t.nombre)}</td>
       ${pcts ? '<td>' + Math.round(pcts.get(t).val * 10) / 10 + '%</td>' : ''}
-      <td>${x.val ? '<b>' + money(x.val) + '</b>' : 'Nada'}</td><td>${x.val ? money(eq) + ' <small class="muted">(' + t.jug.length + ')</small>' : '—'}</td></tr>`; }).join('');
-  return `<div class="card mt"><h3><span><span class="emo">🥩</span> Premio: asado</span> <small>si terminara hoy</small></h3>
+      <td>${x.val ? '<b>' + money(x.val) + '</b><small class="muted jt-m">junta ' + money(eq) + '</small>' : 'Nada'}</td><td class="jt">${x.val ? money(eq) + ' <small class="muted">(' + t.jug.length + ')</small>' : '—'}</td></tr>`; }).join('');
+  return `<div class="card mt"><h3><span>Premio: asado</span> <small>si terminara hoy</small></h3>
     ${p.texto ? `<p class="muted" style="margin-top:0">${esc(p.texto)}</p>` : ''}
-    <div class="scroll-x"><table class="tabla"><tr><th></th><th>Equipo</th>${pcts ? '<th>% asado</th>' : ''}<th>Paga cada uno</th><th>Junta el equipo</th></tr>${filas}</table></div>
+    <div class="scroll-x"><table class="tabla"><tr><th></th><th>Equipo</th>${pcts ? '<th>% asado</th>' : ''}<th>Paga cada uno</th><th class="jt">Junta el equipo</th></tr>${filas}</table></div>
     <p class="note">Total para el asado: <b>${money(total)}</b></p></div>`;
 }
 /* ================= Rachas vigentes ================= */
@@ -1182,19 +1198,9 @@ function renderInicio(){
   const act7 = S.players.filter(p => p.act7).length;
   const hoyPts = D.registros.filter(r => r.puntaje === 1 && r.fecha === D.cfg.hoy).length;
   const top = S.ranking.slice(0, 5);
-  const enCurso = S.h >= S.i0 && S.h <= S.i1;
-  const teamCard = t => {
-    const max = Math.max(1, ...t.jug.map(p => p.pts));
-    return `<div class="card team-sec" style="--c:${t.color}"><h3><span class="clk tcol" onclick="verEquipo('${jsq(t.nombre)}')">${esc(t.nombre)}</span><small>${t.pts} pts${enCurso ? ' · +' + t.sem + ' esta sem.' : ''} · ${Math.round(t.cumpl * 100)}% cumplimiento · ${t.activos7}/${t.jug.length} activos 7d</small></h3>
-      ${t.jug.map(p => `<div class="prow clk" onclick="verJugador('${jsq(p.nombre)}')"><div class="av" style="--c:${t.color}">${ini(p.nombre)}</div>
-        <div class="pbar"><div class="t"><span>${esc(p.nombre)}${capTag(p)}${p.rachaAct >= 2 ? '<span class="tag" title="Racha">' + ic('flame', 'xs') + p.rachaAct + '</span>' : ''}${!p.act7 && S.h >= S.i0 ? '<span class="tag" title="Sin sumar en 7 días">inactivo</span>' : ''}</span><span>${p.pts}${enCurso ? `<small> · +${p.sem} sem</small>` : ''}</span></div>
-        <div class="track"><i style="width:${p.pts/max*100}%"></i></div>
-        <div class="sub muted" style="font-size:var(--t-xs);margin-top:2px">${sinSumarTxt(p)}</div></div></div>`).join('')}
-      <button class="linkbtn" onclick="verEquipo('${jsq(t.nombre)}')">Ver rendimiento de ${esc(t.nombre)} ${ic('der', 'sm')}</button></div>`;
-  };
   $('#t-inicio').innerHTML = `
     ${avisoJurado()}
-    ${D.cfg.configurado ? '' : `<div class="hint w">Falta configurar la competencia (equipos, premio y fechas). Un organizador debe entrar a <a href="#" onclick="go('comite');return false">Comité</a>.</div>`}
+    ${D.cfg.configurado ? '' : `<div class="hint w">Falta configurar la competencia (equipos, premio y fechas). El organizador entra en <a href="#" onclick="go('comite');return false">Administrar</a>.</div>`}
     <div class="grid g5">
       ${kpiRacha('mejor')}
       ${kpiRacha('peor')}
@@ -1205,26 +1211,39 @@ function renderInicio(){
     <div class="grid g2 mt">
       <div class="card"><h3>Top 5 <small><a href="#" onclick="go('jugadores');return false">Ver ranking completo</a></small></h3>
         ${top.length ? top.map((p,i) => rankRow(p,i)).join('') : '<div class="empty">Sin jugadores todavía</div>'}</div>
-      <div class="card"><h3><span><span class="emo">🛋️</span> Los más flojos</span> <small>a ponerse las pilas</small></h3>
+      <div class="card"><h3><span>Los más flojos</span> <small>a ponerse las pilas</small></h3>
         ${S.flojos.length ? S.flojos.map(flojoRow).join('')
           : S.players.length < 2 ? '<div class="empty">Sin jugadores todavía</div>'
           : S.h < S.i0 ? `<div class="empty"><div class="e">${ic('clock')}</div>Aparecen cuando parta la competencia (${fLarga(D.cfg.inicio)})</div>`
           : `<div class="empty"><div class="e">${ic('users')}</div>Todos van parejos</div>`}</div>
     </div>
     ${S.teams.length ? '<div class="card mt" id="semBox"></div>' : ''}
-    <div class="card mt"><h3>La carrera <small>promedio diario de los últimos 7 días · toca un día</small></h3>
-      ${S.labels.length ? '<div class="chart"><canvas id="cRace"></canvas></div>' : `<div class="empty"><div class="e">${ic('clock')}</div>La carrera parte el ${fLarga(D.cfg.inicio)}</div>`}</div>
-    <div class="grid g2 mt">${S.teams.map(teamCard).join('')}</div>
-    <div class="grid g2 mt">
-      <div class="card"><h3>Por semana <small>toca una barra</small></h3><div class="chart"><canvas id="cWeek"></canvas></div></div>
-      <div class="card"><h3>Actividades <small>toca una para ver el detalle</small></h3>${Object.keys(S.acts).length ? '<div class="chart"><canvas id="cActs"></canvas></div>' : `<div class="empty"><div class="e">${ic('pulse')}</div>Aún no hay actividades</div>`}</div>
-    </div>
     ${premioCard()}
     <details class="card mt reglas"><summary>${ic('info')}<span>Reglamento de la competencia</span><span class="ver"></span></summary><div class="cuerpo">${reglasHtml()}</div></details>`;
   pintarSemana();
-  drawCharts();
 }
 
+function teamCard(t){
+  const enCurso = S.h >= S.i0 && S.h <= S.i1;
+    const max = Math.max(1, ...t.jug.map(p => p.pts));
+    return `<div class="card team-sec" style="--c:${t.color}"><h3><span class="clk tcol" onclick="verEquipo('${jsq(t.nombre)}')">${esc(t.nombre)}</span><small>${t.pts} pts${enCurso ? ' · +' + t.sem + ' esta sem.' : ''} · ${Math.round(t.cumpl * 100)}% cumplimiento · ${t.activos7}/${t.jug.length} activos 7d</small></h3>
+      ${t.jug.map(p => `<div class="prow clk" onclick="verJugador('${jsq(p.nombre)}')"><div class="av" style="--c:${t.color}">${ini(p.nombre)}</div>
+        <div class="pbar"><div class="t"><span>${esc(p.nombre)}${capTag(p)}${p.rachaAct >= 2 ? '<span class="tag" title="Racha">' + ic('flame', 'xs') + p.rachaAct + '</span>' : ''}${!p.act7 && S.h >= S.i0 ? '<span class="tag" title="Sin sumar en 7 días">inactivo</span>' : ''}</span><span>${p.pts}${enCurso ? `<small> · +${p.sem} sem</small>` : ''}</span></div>
+        <div class="track"><i style="width:${p.pts/max*100}%"></i></div>
+        <div class="sub muted" style="font-size:var(--t-xs);margin-top:2px">${sinSumarTxt(p)}</div></div></div>`).join('')}
+      <button class="linkbtn" onclick="verEquipo('${jsq(t.nombre)}')">Ver rendimiento de ${esc(t.nombre)} ${ic('der', 'sm')}</button></div>`;
+  }
+// Análisis de la competencia (antes en Inicio, desde el 21-12-2026 en Jugadores › Estadísticas)
+function analisisHtml(){
+  const eqs = S.teams.filter(t => UI.jugFiltro === 'todos' || t.nombre === UI.jugFiltro);
+  return `<div class="card mt"><h3>La carrera <small>promedio diario de los últimos 7 días · toca un día</small></h3>
+      ${S.labels.length ? '<div class="chart"><canvas id="cRace"></canvas></div>' : `<div class="empty"><div class="e">${ic('clock')}</div>La carrera parte el ${fLarga(D.cfg.inicio)}</div>`}</div>
+    <div class="grid g2 mt">${eqs.map(teamCard).join('')}</div>
+    <div class="grid g2 mt">
+      <div class="card"><h3>Por semana <small>toca una barra</small></h3><div class="chart"><canvas id="cWeek"></canvas></div></div>
+      <div class="card"><h3>Actividades <small>toca una para ver el detalle</small></h3>${Object.keys(S.acts).length ? '<div class="chart"><canvas id="cActs"></canvas></div>' : `<div class="empty"><div class="e">${ic('pulse')}</div>Aún no hay actividades</div>`}</div>
+    </div>`;
+}
 /* ================= Semana por equipo ================= */
 // Equipo del que anota en este celular (para abrir "La semana" en su equipo)
 const miEquipo = () => (S.P[F.jugador] || {}).equipo || '';
@@ -1276,7 +1295,7 @@ function semanaHtml(t, w, nav){
       ? `<div class="s1"><b>Hoy faltan ${faltanHoy.length} de ${t.jug.length}:</b> ${faltanHoy.map(nombreLink).join(', ')}</div>`
       : `<div class="s2"><b>Hoy ya sumaron todos.</b></div>`);
     const otros = S.teams.map((x,i) => ({ x, v: w < S.curW ? (S.weeks[i][w] || 0) : 0 })).sort((p,q) => q.v - p.v);
-    res.push(`<div class="s3"><b>${total}</b> de ${posibles} posibles (${posibles ? Math.round(total / posibles * 100) : 0}%) · <b>${d1(t.jug.length ? total / t.jug.length : 0)}</b> por persona (promedio del equipo: ${d1(t.promPers)} por semana) · ${otros.map(o => `<span class="tc${o.x === t ? ' yo' : ''}" style="--c:${o.x.color}">${esc(o.x.nombre)} ${o.v}</span>`).join(' · ')}</div>`);
+    res.push(`<div class="s3"><b>${total}</b> de ${posibles} posibles (${posibles ? Math.round(total / posibles * 100) : 0}%) · <b>${d1(t.jug.length ? total / t.jug.length : 0)}</b> por persona (promedio del equipo: ${d1(t.promPers)} por semana) · ${otros.map(o => `<span class="tc${o.x === t ? ' mio' : ''}" style="--c:${o.x.color}">${esc(o.x.nombre)} ${o.v}</span>`).join(' · ')}</div>`);
   }
   return `<div class="whead">
       <b>${semRango(w)}${w === S.wHoy && S.h >= S.i0 && S.h <= S.i1 ? ' · <span class="ahora">esta semana</span>' : ''}</b>
@@ -1367,6 +1386,23 @@ function verActivos(){
 // PENDIENTE_APP = partes que la app todavía no aplica: rigen cuando esté lista. Cada etapa saca las suyas.
 const PENDIENTE_APP = [];
 const pendiente = k => PENDIENTE_APP.some(x => x.indexOf(k) >= 0);
+// Línea que resume cada sección del reglamento (aprobadas por Andro el 21-12-2026). El detalle se abre al tocar.
+const RESUMEN_REGLAS = {
+  '1': 'Un punto se quita solo si se prueba que se rompió una regla. Ante la duda, se mantiene.',
+  '2': '1 punto por día, 45 min mínimo, te anotas dentro de 24 h con la hora de inicio.',
+  '3': 'Sales tú haciendo la actividad, en el lugar. Sin foto, no vale.',
+  '4': 'Dices qué regla se rompió, el otro responde y decide un jurado de 3. 48 h para cada paso.',
+  '5': 'Solo para lo obvio, con la regla y el motivo. Se puede apelar.',
+  '6': 'Cómo se suma un punto que el sistema no aprobó solo.',
+  '7': 'Tu PIN es tuyo. Los cambios los aprueba el grupo y no son retroactivos.',
+  'Otras reglas': 'Actividades y acuerdos que el grupo ya aceptó.' };
+// Envuelve cada sección (<h4> y lo que sigue) en un desplegable con su resumen
+function plegarSecciones(html){
+  const partes = html.split('<h4>'), antes = partes.shift();
+  return antes + partes.map(x => { const k = x.indexOf('</h4>'), t = x.slice(0, k), num = t.split('.')[0];
+    const rs = RESUMEN_REGLAS[num] || RESUMEN_REGLAS[t] || '';
+    return `<details class="rg"><summary><span class="tt">${t}${rs ? '<span class="rs">' + rs + '</span>' : ''}</span>${ic('der', 'sm')}</summary><div class="bd"><h4 hidden>${t}</h4>${x.slice(k + 5)}</div></details>`; }).join('');
+}
 function reglasHtml(){
   const c = D.cfg, p = c.premio || {}, N = S.teams.length, com = (c.comite || []).length;
   const NA = '<b class="muted">N/A</b>';   // lo que aún no está configurado
@@ -1381,10 +1417,9 @@ function reglasHtml(){
       + 'Paga cada integrante: ' + p.cuotas.map((q,i) => MEDALLA[i] + ' ' + (q ? money(q) : 'nada')).join(' · ') + '.' + (p.texto ? ' ' + esc(p.texto) : '');
   const comoAntes = pendiente('jurado')
     ? ` Mientras tanto vota el comité de moderación, como antes (${com ? comiteTexto() : NA}), respondiendo "¿se cumplió esta regla?" con un motivo. Para quitar el punto hacen falta 2 votos de "no se cumplió" de moderadores neutrales (con 2 equipos, uno de cada equipo); basta un voto de "sí se cumplió" para cerrarla, y si no se juntan a tiempo, el punto se mantiene.` : '';
-  return `
+  return plegarSecciones(`
     <p class="note">Aprobado por el grupo el 30-11-2026. Un punto se quita solo si se prueba que se rompió una regla escrita, nunca por la opinión de alguien.</p>
     ${PENDIENTE_APP.length ? `<div class="aviso"><b>Todavía no está en la app:</b> ${PENDIENTE_APP.join(', ')}. Rigen cuando la app esté lista.${comoAntes}</div>` : ''}
-    ${OBJS.some(o => abierta(o) && o.sistema !== '3') ? `<div class="aviso">Nada es retroactivo: las objeciones que ya estaban abiertas cuando se implementó el jurado sorteado terminan con el sistema anterior (las vota el comité de moderación${com ? ': ' + comiteTexto() : ''}).</div>` : ''}
     ${sec('1. Principio: hechos, no opiniones', 'Todas las decisiones sobre un punto se basan en una sola pregunta: <b>¿se cumplió o no una regla escrita de este reglamento?</b>', [
       'Se objeta, se vota y se rechaza solo por lo que se puede <b>probar</b>: la foto, la fecha, la hora, el registro y las pruebas que se adjunten.',
       'Si no hay prueba clara de que se rompió una regla, <b>el punto se mantiene</b>.',
@@ -1525,7 +1560,7 @@ function reglasHtml(){
       'Los cambios <b>no son retroactivos</b>: cada registro se juzga con las reglas que estaban vigentes cuando se anotó.',
       'Lo que no está escrito en este reglamento no se puede usar para quitar un punto.',
     ])}
-    ${D.reglas.length ? sec('Otras reglas', 'Actividades y acuerdos que el grupo ya aceptó.', D.reglas.map(esc)) : ''}`;
+    ${D.reglas.length ? sec('Otras reglas', 'Actividades y acuerdos que el grupo ya aceptó.', D.reglas.map(esc)) : ''}`);
 }
 const sinSumarTxt = p => p.sinSumar === null ? 'sin puntos todavía' : p.sinSumar === 0 ? 'sumó hoy' : p.sinSumar === 1 ? 'último punto ayer' : 'hace ' + p.sinSumar + ' días sin sumar';
 function flojoRow(p){
@@ -1600,7 +1635,7 @@ function renderAnotar(){
     return;
   }
   if (!S.players.length){
-    $('#t-anotar').innerHTML = `<div class="card empty"><div class="e">${ic('users')}</div>El comité todavía no arma los equipos. Vuelve cuando estén listos.</div>`;
+    $('#t-anotar').innerHTML = `<div class="card empty"><div class="e">${ic('users')}</div>El organizador todavía no arma los equipos. Vuelve cuando estén listos.</div>`;
     return;
   }
   if (F.jugador && !S.P[F.jugador]) F.jugador = '';
@@ -1617,8 +1652,11 @@ function renderAnotar(){
   $('#t-anotar').innerHTML = `<div class="card form">
     <h3>Anotar actividad <small>todo es obligatorio</small></h3>
     ${S.h < S.i0 ? `<div class="hint i">La competencia parte el ${fLarga(c.inicio)}. Lo que anotes antes no suma.</div>` : ''}
-    <div class="field"><label>¿Quién eres? ${R}</label>
-      ${chipsJugadores(n => `setF('jugador','${jsq(n)}')`)}</div>
+    ${F.jugador && !UI.cambiarYo ? `<div class="field"><div class="yofila"><div class="av" style="--c:${S.P[F.jugador].color}">${ini(F.jugador)}</div>
+        <div class="grow"><b>${esc(F.jugador)}</b><span class="sub">${esc(S.P[F.jugador].equipo)}</span></div>
+        <button class="nosoy" onclick="UI.cambiarYo=true;renderAnotar()">No soy ${esc(F.jugador)}</button></div></div>`
+    : `<div class="field"><label>¿Quién eres? ${R}</label>
+      ${chipsJugadores(n => `UI.cambiarYo=false;setF('jugador','${jsq(n)}')`)}</div>`}
     ${F.jugador ? `<div class="field"><label>¿Para quién es la actividad? ${R}</label>
       <div class="chips">
         <button class="chip ${F.paraModo === 'yo' ? 'on' : ''}" onclick="setPara('yo')">${ic('user')} Solo yo</button>
@@ -1838,6 +1876,7 @@ function statsHtml(){
   return `<div class="card"><h3>Equipos <small>el promedio por persona compara parejo aunque los equipos sean de distinto tamaño</small></h3>
       <div class="scroll-x"><table class="tabla"><tr><th>Equipo</th><th>Pts</th><th>Prom/sem</th><th>Por persona/sem</th><th>Mejor sem</th><th>Cumplimiento</th><th>Activos 7d</th><th>Proyección</th></tr>
       ${orden.map(t => `<tr><td class="tc" style="--c:${t.color}"><span class="clk" onclick="verEquipo('${jsq(t.nombre)}')"><span class="dot"></span> ${esc(t.nombre)}</span></td><td><b>${t.pts}</b></td><td>${d1(t.promSem)}</td><td>${d1(t.promPers)}</td><td>${t.mejorSem}</td><td>${Math.round(t.cumpl * 100)}%</td><td>${t.activos7}/${t.jug.length}</td><td>~${t.proy}</td></tr>`).join('')}</table></div></div>
+    ${analisisHtml()}
     <div class="card mt"><h3>Semana a semana <small>puntos · por persona</small></h3>
       <div class="scroll-x"><table class="tabla st"><thead><tr><th class="fixed">Semana</th>${S.teams.map(t => `<th class="fixed tc" style="--c:${t.color}">${esc(t.nombre)}</th>`).join('')}</tr></thead>
       <tbody>${semanas.map(w => `<tr class="clk" onclick="verSemana(${w})"><td>${semRango(w)}${enCurso(w) ? ' <small class="muted">en curso</small>' : ''}</td>${S.teams.map((t,i) => `<td><b>${S.weeks[i][w]}</b> · ${d1(S.weeks[i][w] / (t.jug.length || 1))}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -1860,6 +1899,7 @@ function renderJugadores(){
       ${S.teams.map(t => `<button class="chip tc ${UI.jugFiltro === t.nombre ? 'on' : ''}" style="--c:${t.color}" onclick="UI.jugFiltro='${jsq(t.nombre)}';renderJugadores()">${UI.jugFiltro === t.nombre ? '' : '<span class="dot"></span>'}${esc(t.nombre)}</button>`).join('')}</div>
     ${UI.jugVista === 'stats' ? statsHtml() : `<div class="card">${list.length ? list.map(p => rankRow(p, S.ranking.indexOf(p))).join('') : '<div class="empty">Sin jugadores todavía</div>'}</div>
     <p class="note center">Toca un jugador para ver su detalle</p>`}`;
+  if (UI.jugVista === 'stats') drawCharts();
 }
 /* ================= Racha y calendario del jugador ================= */
 const META_SEM = 3;   // días con punto para que una semana cuente como "activa" (el dato chico de abajo)
@@ -1956,7 +1996,12 @@ function abrirPerfil(){ const p = yoActual(); if (p) fichaJugador(p.nombre, true
 function verQuienSoy(){
   openModal(`<h2 class="ttl">${ic('user')} ¿Quién eres?</h2>
     <p class="lead">Elige tu nombre para ver tu perfil en este celular.</p>
-    ${chipsJugadores(n => `soyYo('${jsq(n)}')`)}`);
+    ${chipsJugadores(n => `soyYo('${jsq(n)}')`)}${adminBox()}`);
+}
+// Entrada al panel del administrador (antes era la pestaña "Comité")
+function adminBox(){
+  return `<div class="adminbox"><button class="btn ghost" onclick="closeModal();go('comite')">${ic('lock', 'sm')} ${UI.admin && UI.pin ? 'Panel de administración' : 'Administrar esta competencia'}</button>
+    ${UI.admin && UI.pin ? '' : '<p class="note">Solo para el organizador. Pide el PIN de administrador.</p>'}</div>`;
 }
 function soyYo(n){ setF('jugador', n); abrirPerfil(); }
 // Distancia en el ranking general, solo por puntos: el desempate del ranking no cuenta como ventaja
@@ -1977,7 +2022,7 @@ function distanciaHtml(p){
 // Extras de la ficha propia: puesto en su equipo, aporte, mejor semana y distancia en el ranking
 function mioHtml(p){
   const cambiar = `<button class="nosoy" onclick="verQuienSoy()">No soy ${esc(p.nombre)} · cambiar</button>`;
-  if (S.h < S.i0) return `<div class="mio"><div class="dist">${ic('clock', 'sm')}<span>Parte el ${fLarga(D.cfg.inicio)}. Tus números aparecen cuando empiece.</span></div>${cambiar}</div>`;
+  if (S.h < S.i0) return `<div class="mio"><div class="dist">${ic('clock', 'sm')}<span>Parte el ${fLarga(D.cfg.inicio)}. Tus números aparecen cuando empiece.</span></div>${cambiar}${adminBox()}</div>`;
   const t = S.T[p.equipo], hayEq = !!(t && t.pts);
   const puesto = hayEq ? 1 + t.jug.filter(x => x.pts > p.pts).length : 0, empate = hayEq && t.jug.some(x => x !== p && x.pts === p.pts);
   const pct = hayEq ? Math.min(100, Math.round(p.pts / t.pts * 100)) : 0;
@@ -1988,7 +2033,7 @@ function mioHtml(p){
       ${kpi(hayEq ? `${pct}<small>%</small>` : '—', 'De los puntos del equipo')}
       ${kpi(p.mejorSem || '—', p.mejorSem ? 'Mejor semana · ' + semRango(w) : 'Mejor semana')}</div>
     ${dist ? `<div class="dist">${ic('route', 'sm')}<span>${dist}</span></div>` : ''}
-    ${cambiar}</div>`;
+    ${cambiar}${adminBox()}</div>`;
 }
 
 function verJugador(n){ fichaJugador(n, false); }
@@ -2457,11 +2502,13 @@ function renderActividad(){
   if (UI.feedEq !== 'todos') l = l.filter(r => r.equipo === UI.feedEq);
   if (UI.feedEst !== 'todos') l = l.filter(r => (rechazado(r) ? 'Rechazado' : noSuma(r) ? 'No suma' : 'Aprobado') === UI.feedEst);
   l.sort(ordenFeed);
-  const html = agruparSemanas(entradasFeed(unaPorAsignacion(l)).slice(0, 200), itemFeed({ objetar: true }));
+  const todas = entradasFeed(unaPorAsignacion(l)), resto = todas.length - UI.feedN;
+  const html = agruparSemanas(todas.slice(0, UI.feedN), itemFeed({ objetar: true }))
+    + (resto > 0 ? `<button class="btn ghost mt" onclick="UI.feedN+=40;renderActividad()">Ver más (quedan ${resto})</button>` : '');
   const tcol = e => (S.T[e] || {}).color;
   $('#t-actividad').innerHTML = `<div class="chips fil" style="margin-bottom:var(--s2)">
-      ${['todos', ...S.teams.map(t => t.nombre)].map(e => `<button class="chip ${e === 'todos' ? '' : 'tc'} ${UI.feedEq === e ? 'on' : ''}" ${e === 'todos' ? '' : `style="--c:${tcol(e)}"`} onclick="UI.feedEq='${jsq(e)}';renderActividad()">${e !== 'todos' && UI.feedEq !== e ? '<span class="dot"></span>' : ''}${e === 'todos' ? 'Todos' : esc(e)}</button>`).join('')}</div>
-    <div class="chips fil">${['todos','Aprobado','No suma','Rechazado'].map(e => `<button class="chip ${UI.feedEst === e ? 'on' : ''}" onclick="UI.feedEst='${e}';renderActividad()">${e === 'todos' ? 'Todos los estados' : e}</button>`).join('')}</div>
+      ${['todos', ...S.teams.map(t => t.nombre)].map(e => `<button class="chip ${e === 'todos' ? '' : 'tc'} ${UI.feedEq === e ? 'on' : ''}" ${e === 'todos' ? '' : `style="--c:${tcol(e)}"`} onclick="UI.feedEq='${jsq(e)}';UI.feedN=20;renderActividad()">${e !== 'todos' && UI.feedEq !== e ? '<span class="dot"></span>' : ''}${e === 'todos' ? 'Todos' : esc(e)}</button>`).join('')}</div>
+    <div class="chips fil">${['todos','Aprobado','No suma','Rechazado'].map(e => `<button class="chip ${UI.feedEst === e ? 'on' : ''}" onclick="UI.feedEst='${e}';UI.feedN=20;renderActividad()">${e === 'todos' ? 'Todos los estados' : e}</button>`).join('')}</div>
     ${html || `<div class="empty"><div class="e">${ic('pulse')}</div>Nada por aquí todavía</div>`}`;
 }
 
@@ -2607,7 +2654,7 @@ function renderComite(){
   if (!UI.pin && !D.cfg.pinCreado){
     $('#t-comite').innerHTML = `<div class="card narrow">
       <div class="ico-big">${ic('lock')}</div><h3 style="justify-content:center">Crea el PIN de administrador</h3>
-      <p class="muted">Es la primera vez que se entra. Con este PIN el organizador configura la competencia y elige el comité. Mínimo 4 caracteres.</p>
+      <p class="muted">Es la primera vez que se entra. Con este PIN el organizador configura la competencia. Mínimo 4 caracteres.</p>
       <input type="text" id="modNom" maxlength="40" placeholder="Tu nombre" value="${esc(UI.mod)}" class="mb">
       <input type="password" id="pin1" placeholder="PIN nuevo" class="mb">
       <input type="password" id="pin2" placeholder="Repite el PIN" class="mb" onkeydown="if(event.key==='Enter')crearPin()">
@@ -2615,26 +2662,13 @@ function renderComite(){
     return;
   }
   if (!UI.pin || !UI.mod){
-    const miembros = (D.cfg.comite || []).filter(n => S.P[n]);
-    const modo = UI.loginModo || (miembros.length ? 'mod' : 'admin');
     $('#t-comite').innerHTML = `<div class="card narrow">
-      <div class="ico-big">${ic('scale')}</div><h3 style="justify-content:center">Comité</h3>
-      ${miembros.length ? `<p class="muted" style="font-size:var(--t-sm)">Comité: ${comiteTexto()}</p>` : ''}
-      <div class="chips" style="justify-content:center;margin-bottom:var(--s4)">
-        ${miembros.length ? `<button class="chip ${modo === 'mod' ? 'on' : ''}" onclick="UI.loginModo='mod';renderComite()">${ic('scale')} Soy del comité</button>` : ''}
-        <button class="chip ${modo === 'admin' ? 'on' : ''}" onclick="UI.loginModo='admin';renderComite()">${ic('lock')} Administrador</button></div>
-      ${modo === 'mod' ? `
-        <select class="in mb" id="modSel" onchange="$('#modPinBox').innerHTML=pinCampos(this.value,'mPin',pinGuardado(this.value),'','')">
-          <option value="">¿Quién eres?</option>${miembros.map(n => `<option ${UI.mod === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-        <div id="modPinBox" class="mb" style="text-align:left">${miembros.indexOf(UI.mod) >= 0 ? pinCampos(UI.mod, 'mPin', pinGuardado(UI.mod), '', '') : ''}</div>
-        <button class="btn" onclick="loginMod()">Entrar</button>
-        <p class="note">Entras con tu PIN personal, el mismo con que anotas.</p>`
-      : `
-        <p class="muted" style="font-size:var(--t-sm)">Para el organizador: configurar la competencia, elegir el comité y resetear PINs.</p>
-        <input type="text" id="modNom" maxlength="40" placeholder="Tu nombre" value="${esc(UI.mod)}" class="mb">
-        <input type="password" id="pin" placeholder="PIN de administrador" class="mb" onkeydown="if(event.key==='Enter')login()">
-        <button class="btn" onclick="login()">Entrar</button>`}
-      </div>`;
+      <div class="ico-big">${ic('lock')}</div><h3 style="justify-content:center">Administrar</h3>
+      <p class="muted" style="font-size:var(--t-sm)">Para el organizador: configurar la competencia, cargar o asignar puntos y resetear PINs.</p>
+      <input type="text" id="modNom" maxlength="40" placeholder="Tu nombre" value="${esc(UI.mod)}" class="mb">
+      <input type="password" id="pin" placeholder="PIN de administrador" class="mb" onkeydown="if(event.key==='Enter')login()">
+      <button class="btn" onclick="login()">Entrar</button>
+      <button class="nosoy" onclick="go('inicio')">Volver al inicio</button></div>`;
     return;
   }
   if (!UI.admin && UI.comFiltro === 'todos') UI.comFiltro = 'obj';
@@ -2652,8 +2686,7 @@ function renderComite(){
   const sinComite = false;   // desde el reglamento del 30-11-2026 el comité es opcional (solo vota objeciones antiguas)
   $('#t-comite').innerHTML = `
     <div class="card bar-com">
-      <div><div class="who"><b>Comité</b> <span class="muted">· ${UI.admin ? 'administrador' : 'moderando como'} <b>${esc(UI.mod)}</b></span></div>
-        ${(D.cfg.comite || []).length ? `<div class="note" style="margin-top:2px">Comité: ${comiteTexto()}</div>` : ''}</div>
+      <div><div class="who"><b>Administración</b> <span class="muted">· ${UI.admin ? '' : 'moderando como '}<b>${esc(UI.mod)}</b></span></div></div>
       <button class="btn sm ghost" onclick="logout()">Salir</button></div>
     ${UI.admin ? `
     ${sinComite ? '<div class="hint w">Falta completar el comité de moderación: 2 por equipo, o 1 si el equipo tiene 3 participantes o menos (paso 6 de la configuración). Mientras tanto, las objeciones sin jurado completo las decide el administrador o se resuelven con la reserva.</div>' : ''}
@@ -2663,7 +2696,7 @@ function renderComite(){
       <button class="chip" onclick="abrirManual('puntos')">${ic('gift')} Asignar puntos</button>
       <button class="chip" onclick="abrirManual('lesion')">${ic('heart')} Asignación por lesión</button></div></div>
     <details class="card mb"><summary>${ic('key')} PIN de participantes</summary>
-      <p class="muted" style="font-size:var(--t-sm)">Cada participante crea su PIN la primera vez que anota, objeta o entra al comité. Si alguien lo olvida, resetéalo y creará uno nuevo.</p>
+      <p class="muted" style="font-size:var(--t-sm)">Cada participante crea su PIN la primera vez que anota, objeta o vota. Si alguien lo olvida, resetéalo y creará uno nuevo.</p>
       ${S.players.slice().sort((a,b) => a.nombre.localeCompare(b.nombre)).map(p => `<div class="prow"><div class="av" style="--c:${p.color}">${ini(p.nombre)}</div>
         <div class="grow"><b>${esc(p.nombre)}</b> <span class="sub">${p.tienePin ? '· PIN creado' : '· sin PIN todavía'}</span></div>
         ${p.tienePin ? `<button class="act r" onclick="resetPin('${jsq(p.nombre)}')">Resetear</button>` : ''}</div>`).join('') || '<div class="empty">Sin participantes</div>'}
@@ -2887,9 +2920,7 @@ function renderCfg(){
       <p class="muted" style="font-size:var(--t-sm);margin:0 0 var(--s3)">Cada objeción la vota un <b>jurado sorteado</b> entre todos los participantes no involucrados (reglamento, sección 4). No hay que elegir a nadie.</p>
       ${cf.equipos.length === 2 ? `<div class="field"><label>Árbitro externo <em>(opcional)</em></label><input type="text" maxlength="40" placeholder="Alguien que no juega y aceptó ser árbitro" value="${esc(cf.arbitro || '')}" oninput="UI.cf.arbitro=this.value">
         <div class="note">Con 2 equipos no hay asiento neutral. Si alguien que no juega acepta ser árbitro, ocupa ese asiento y se decide 2 de 3. Vota con su nombre y un PIN propio.</div></div>` : ''}
-      <details><summary class="muted" style="font-size:var(--t-sm);cursor:pointer">Comité de moderación (solo objeciones anteriores al 30-11-2026)</summary>
-        <p class="muted" style="font-size:var(--t-sm);margin:var(--s2) 0 var(--s3)">Las objeciones que ya estaban abiertas terminan con el sistema anterior: las vota este comité (2 por equipo, o 1 si el equipo tiene 3 participantes o menos).</p>
-        <div id="cmtBox">${comiteCfgHtml()}</div></details></div>
+</div>
     <div class="paso"><h4><span class="pn">7</span>PIN de administrador</h4>
       <div class="field"><input type="password" placeholder="PIN nuevo (déjalo vacío para mantener el actual)" value="${esc(cf.nuevoPin)}" oninput="UI.cf.nuevoPin=this.value"></div></div>
     <div id="cfgErr"></div>
@@ -2903,7 +2934,7 @@ function capOpciones(i){
   if (e.capitan && js.indexOf(e.capitan) < 0) e.capitan = '';
   return `<option value="">Sin capitán</option>` + js.map(j => `<option ${e.capitan === j ? 'selected' : ''}>${esc(j)}</option>`).join('');
 }
-function refrescarEquipo(i){ $('#cap' + i).innerHTML = capOpciones(i); $('#cnt' + i).textContent = contarJug(i); refrescarPremio(); $('#cmtBox').innerHTML = comiteCfgHtml(); }
+function refrescarEquipo(i){ $('#cap' + i).innerHTML = capOpciones(i); $('#cnt' + i).textContent = contarJug(i); refrescarPremio(); const cb = $('#cmtBox'); if (cb) cb.innerHTML = comiteCfgHtml(); }
 // Selección del comité: participantes agrupados por equipo, con aviso si a un equipo le falta representante
 function comiteCfgHtml(){
   const cf = UI.cf, todos = cf.equipos.reduce((a,e,i) => a.concat(jugValidos(i)), []);
@@ -2912,7 +2943,7 @@ function comiteCfgHtml(){
     return `<div class="tgroup" style="--c:${e.color}"><div class="tl"><span class="dot"></span>${esc(e.nombre.trim() || 'Equipo ' + (i+1))} <span class="estado${tiene < min ? ' req' : ''}">· ${tiene}/${min} ${tiene < min ? '— falta' + (min - tiene > 1 ? 'n ' + (min - tiene) : ' 1') : 'listo'}</span></div>
       <div class="chips">${js.length ? js.map(j => `<button class="chip ${cf.comite.indexOf(j) >= 0 ? 'on' : ''}" onclick="toggleComite('${jsq(j)}')">${cf.comite.indexOf(j) >= 0 ? ic('check', 'sm') : ''}${esc(j)}</button>`).join('') : '<span class="muted" style="font-size:var(--t-sm)">Primero agrega participantes</span>'}</div></div>`; }).join('');
 }
-function toggleComite(n){ const c = UI.cf.comite, k = c.indexOf(n); if (k >= 0) c.splice(k, 1); else c.push(n); $('#cmtBox').innerHTML = comiteCfgHtml(); }
+function toggleComite(n){ const c = UI.cf.comite, k = c.indexOf(n); if (k >= 0) c.splice(k, 1); else c.push(n); const cb = $('#cmtBox'); if (cb) cb.innerHTML = comiteCfgHtml(); }
 function refrescarPremio(){
   const cf = UI.cf; if (!cf || cf.premio.tipo !== 'asado' || !$('#pLast')) return;
   const n = cf.equipos.length, rep = cf.premio.reparto, q = cuotasDe(rep, cf.premio.base || 0);
@@ -2986,7 +3017,7 @@ function go(t){
   if (window.innerWidth > 720) document.querySelector('nav.tabs').scrollIntoView({ behavior: 'smooth' }); else window.scrollTo({ top: t === 'inicio' ? 0 : document.querySelector('.hero').offsetHeight - 10, behavior: 'smooth' });
 }
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.t)));
-function setData(d){ D = d; if (d.avisos) UI.avisosPlanilla = d.avisos; S = derive(d); renderHero(); render(); }
+function setData(d){ document.querySelector('nav.tabs').style.visibility = ''; D = d; if (d.avisos) UI.avisosPlanilla = d.avisos; S = derive(d); renderHero(); render(); }
 function render(){ ({ inicio: renderInicio, anotar: renderAnotar, revisar: renderRevisar, jugadores: renderJugadores, actividad: renderActividad, comite: renderComite })[UI.tab](); }
 function setExtras(x){ if (x) OBJS = x.objeciones || []; }
 // Carga: si este celular ya vio la competencia, muestra al tiro lo último guardado (stale-while-revalidate)

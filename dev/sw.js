@@ -1,6 +1,6 @@
 // Service worker: guarda la página para que abra rápido y sin señal. Los datos (la función "api") nunca se guardan aquí.
 // En cada cambio de index.html, sube VERSION: si no, los teléfonos siguen viendo la versión vieja.
-const VERSION = 'v4-2026-12-21';
+const VERSION = 'v5-2026-12-21';
 const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icono-192.png', 'icono-512.png', 'icono-180.png'];
 
 self.addEventListener('install', e => {
