@@ -1,0 +1,7 @@
+{
+  "cortar": ["supabase.co"],
+  "recorridos": [
+    { "nombre": "Inicio", "abrir": "", "pasos": [{ "ver": "Sin conexión: revisa tu internet" }] },
+    { "nombre": "Copia de prueba (dev)", "abrir": "dev/", "pasos": [{ "ver": "Sin conexión: revisa tu internet" }] }
+  ]
+}
